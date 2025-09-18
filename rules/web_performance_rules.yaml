@@ -1,0 +1,184 @@
+# Flutter Web Performance Evaluation Rules
+# These rules define performance criteria and testing approaches for Flutter web applications
+
+performance_criteria:
+  core_metrics:
+    # Web Vitals thresholds for Flutter web apps
+    first_contentful_paint:
+      excellent: "< 1.8s"
+      good: "< 3.0s"
+      poor: ">= 3.0s"
+
+    largest_contentful_paint:
+      excellent: "< 2.5s"
+      good: "< 4.0s"
+      poor: ">= 4.0s"
+
+    cumulative_layout_shift:
+      excellent: "< 0.1"
+      good: "< 0.25"
+      poor: ">= 0.25"
+
+    first_input_delay:
+      excellent: "< 100ms"
+      good: "< 300ms"
+      poor: ">= 300ms"
+
+  flutter_specific_metrics:
+    flutter_engine_load_time:
+      target: "< 2.0s"
+      description: "Time for Flutter engine to initialize"
+
+    app_shell_load_time:
+      target: "< 1.5s"
+      description: "Time for app shell to be interactive"
+
+    initial_render_time:
+      target: "< 3.0s"
+      description: "Time from engine load to first meaningful paint"
+
+    bundle_size_limits:
+      main_dart_js:
+        warning: "> 2MB"
+        critical: "> 5MB"
+      flutter_js:
+        warning: "> 500KB"
+        critical: "> 1MB"
+      total_initial_download:
+        warning: "> 3MB"
+        critical: "> 8MB"
+
+testing_approaches:
+  automated_performance_testing:
+    lighthouse_ci:
+      config_file: "lighthouse-ci.yml"
+      thresholds:
+        performance: 85
+        accessibility: 90
+        best_practices: 90
+        seo: 80
+      assertions:
+        - "first-contentful-paint:error"
+        - "largest-contentful-paint:error"
+        - "cumulative-layout-shift:error"
+
+    web_vitals_measurement:
+      tools:
+        - "web-vitals-reporter"
+        - "lighthouse"
+        - "webpagetest"
+      frequency: "per_build"
+
+    bundle_analysis:
+      frequency: "per_commit"
+      tools:
+        - "flutter build web --analyze-size"
+        - "webpack-bundle-analyzer"
+      alerts:
+        size_increase: "> 10%"
+        new_dependencies: "flag_for_review"
+
+  manual_performance_testing:
+    device_matrix:
+      desktop:
+        - "Chrome on Windows 10 (4GB RAM)"
+        - "Safari on macOS (8GB RAM)"
+        - "Firefox on Ubuntu (4GB RAM)"
+      mobile_web:
+        - "Chrome on Android (low-end device)"
+        - "Safari on iOS (mid-range device)"
+      network_conditions:
+        - "Fast 3G"
+        - "Slow 3G"
+        - "Offline (with service worker)"
+
+    load_testing:
+      concurrent_users: [10, 50, 100]
+      test_duration: "5 minutes"
+      metrics_to_track:
+        - "response_time"
+        - "memory_usage"
+        - "cpu_usage"
+        - "network_requests"
+
+performance_optimization_checklist:
+  build_optimization:
+    - name: "Enable tree shaking"
+      command: "flutter build web --tree-shake-icons"
+
+    - name: "Use release mode"
+      command: "flutter build web --release"
+
+    - name: "Enable web renderers optimization"
+      command: "flutter build web --web-renderer canvaskit"
+
+    - name: "Defer unused components"
+      description: "Use lazy loading for routes and heavy widgets"
+
+  asset_optimization:
+    - name: "Optimize images"
+      rules:
+        - "Use WebP format when possible"
+        - "Implement responsive images"
+        - "Compress images before bundling"
+
+    - name: "Font optimization"
+      rules:
+        - "Use font-display: swap"
+        - "Preload critical fonts"
+        - "Subset fonts to required characters"
+
+  runtime_optimization:
+    - name: "Minimize rebuild calls"
+      rules:
+        - "Use const constructors"
+        - "Implement RepaintBoundary for complex widgets"
+        - "Use ListView.builder for long lists"
+
+    - name: "Optimize network requests"
+      rules:
+        - "Implement caching with cached_network_image"
+        - "Use connection pooling"
+        - "Implement request deduplication"
+
+monitoring_and_alerting:
+  real_user_monitoring:
+    metrics_to_track:
+      - "page_load_time"
+      - "time_to_interactive"
+      - "bounce_rate"
+      - "error_rate"
+
+    alerting_thresholds:
+      page_load_time: "> 5s for 95th percentile"
+      error_rate: "> 1%"
+      memory_usage: "> 100MB sustained"
+
+  synthetic_monitoring:
+    frequency: "every_15_minutes"
+    locations: ["us-east", "eu-west", "asia-pacific"]
+    scenarios:
+      - "homepage_load"
+      - "user_interaction_flow"
+      - "offline_functionality"
+
+regression_testing:
+  performance_budgets:
+    enforcement: "strict"
+    failure_action: "block_deployment"
+    budgets:
+      - metric: "first-contentful-paint"
+        budget: "2.5s"
+      - metric: "bundle-size"
+        budget: "3MB"
+      - metric: "lighthouse-score"
+        budget: "85"
+
+  automated_regression_detection:
+    baseline_comparison: "previous_production_build"
+    significance_threshold: "5%"
+    metrics_to_compare:
+      - "load_time"
+      - "bundle_size"
+      - "memory_usage"
+      - "lighthouse_scores"
